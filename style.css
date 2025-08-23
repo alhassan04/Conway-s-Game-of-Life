@@ -1,45 +1,59 @@
-html, body {
-  height: 100%;
-}
 body {
-  margin: 0;                 
-  font-family: system-ui, Arial, sans-serif;
-  background: #0f1115;       
-  color: #e6e6e6;            
-  display: flex;             
+  font-family: sans-serif;
+  background: #0e1117;
+  color: #fff;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;                 
+  margin: 0;
+  padding: 20px;
 }
+
+h1 {
+  margin-bottom: 10px;
+}
+
+#controls {
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 #grid {
   display: grid;
-  grid-template-columns: repeat(25, 10px);
-  grid-template-rows: repeat(25, 10px);
-  gap: 2.5px;
-  width: 320px;              
+  width: 320px;
   height: 320px;
-  background: #161922;      
-  border: 1px solid #222738; 
+  background: #161922;
+  border: 1px solid #222738;
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.3);
 }
+
 .cell {
-  background: #222;
-  border-radius: 4px;
-  cursor: pointer;
+  border: 1px solid #333;
+  background: transparent;
 }
-.cell.on {
-  background: #3b82f6;
+
+.cell[data-state="1"] {
+  background: #0f0;
 }
-#run-btn {
-  background: #3b82f6;
-  color: white;
+
+input[type="number"] {
+  width: 60px;
+  padding: 4px;
+  text-align: center;
+}
+
+button {
+  padding: 5px 10px;
+  background: #3a3f58;
+  color: #fff;
   border: none;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-weight: 600;
+  border-radius: 5px;
   cursor: pointer;
 }
-#run-btn:hover { filter: brightness(1.08); }
-#run-btn:active { transform: translateY(1px); }
+
+button:hover {
+  background: #50557a;
+}

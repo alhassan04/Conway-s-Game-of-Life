@@ -1,80 +1,105 @@
-console.log("script.js loaded");
-
-const gridEl = document.getElementById("grid");
-const runBtn = document.getElementById("run-btn");
-
-console.log("Grid element:", gridEl);
-console.log("Run button:", runBtn);
-
-const gridSize = 25;
-
-// 2D array to track grid state: 0 = off, 1 = on
-let gridState = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
-let newGridState = Array.from({ length: gridSize }, () =>
-  Array(gridSize).fill(0)
-);
-
-// Create grid cells
-for (let i = 0; i < gridSize * gridSize; i++) {
-  const cell = document.createElement("div");
-  cell.classList.add("cell");
-
-  const row = Math.floor(i / gridSize);
-  const col = i % gridSize;
-
-  cell.addEventListener("click", () => {
-    const isOn = cell.classList.toggle("on");
-    gridState[row][col] = isOn ? 1 : 0;
-  });
-
-  gridEl.appendChild(cell);
-}
-
-// Run button
+const gridEl = document.getElementById('grid');
+let gridSize = 25;
+let cells = [];
 let running = false;
 let intervalId = null;
 
-runBtn.addEventListener("click", () => {
+function buildGrid(size) {
+  gridSize = size;
+  gridEl.innerHTML = '';
+  cells = [];
+
+  gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+  gridEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+  for (let i = 0; i < size * size; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.dataset.state = '0';
+    cell.addEventListener('click', toggleCell);
+    gridEl.appendChild(cell);
+    cells.push(cell);
+  }
+}
+
+function toggleCell(e) {
+  const cell = e.target;
+  const current = cell.dataset.state;
+  cell.dataset.state = current === '1' ? '0' : '1';
+}
+
+function getNeighborCount(index) {
+  const row = Math.floor(index / gridSize);
+  const col = index % gridSize;
+  let count = 0;
+
+  for (let r = -1; r <= 1; r++) {
+    for (let c = -1; c <= 1; c++) {
+      if (r === 0 && c === 0) continue;
+      const newRow = row + r;
+      const newCol = col + c;
+      if (
+        newRow >= 0 && newRow < gridSize &&
+        newCol >= 0 && newCol < gridSize
+      ) {
+        const neighborIndex = newRow * gridSize + newCol;
+        if (cells[neighborIndex].dataset.state === '1') {
+          count++;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+function step() {
+  const newStates = [];
+  cells.forEach((cell, i) => {
+    const alive = cell.dataset.state === '1';
+    const neighbors = getNeighborCount(i);
+
+    if (alive && (neighbors < 2 || neighbors > 3)) {
+      newStates[i] = '0';
+    } else if (!alive && neighbors === 3) {
+      newStates[i] = '1';
+    } else {
+      newStates[i] = cell.dataset.state;
+    }
+  });
+
+  newStates.forEach((state, i) => {
+    cells[i].dataset.state = state;
+  });
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
   if (!running) {
-    // START
     running = true;
-    runBtn.textContent = "Stop";
-    intervalId = setInterval(stepGame, 300); // run every 300ms
-  } else {
-    // STOP
-    running = false;
-    runBtn.textContent = "Run";
-    clearInterval(intervalId);
+    intervalId = setInterval(step, 200);
   }
 });
 
-const dx = [-1, -1, -1, 0, 0, 1, 1, 1];
-const dy = [-1, 0, 1, -1, 1, -1, 0, 1];
-function stepGame() {
-  for (let r = 0; r < gridSize; r++) {
-    for (let c = 0; c < gridSize; c++) {
-      let n = 0;
-      for (let i = 0; i < 8; i++) {
-        const nr = r + dx[i];
-        const nc = c + dy[i];
-        if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) continue;
-        n += gridState[nr][nc];
-        // console.log(r + ' ' + c + ' ' + i + ' ' + n)
-      }
-      newGridState[r][c] = 0;
-      if (n == 2 && gridState[r][c]) newGridState[r][c] = 1;
-      if (n == 3) newGridState[r][c] = 1;
-      if (n >= 4) newGridState[r][c] = 0;
-    }
-  }
+document.getElementById('stop-btn').addEventListener('click', () => {
+  running = false;
+  clearInterval(intervalId);
+});
 
-  for (let r = 0; r < gridSize; r++) {
-    for (let c = 0; c < gridSize; c++) {
-      gridState[r][c] = newGridState[r][c];
-      const index = r * gridSize + c;
-      const cell = gridEl.children[index];
-      cell.classList.toggle("on", gridState[r][c] === 1);
-    }
-  }
-};
+document.getElementById('clear-btn').addEventListener('click', () => {
+  running = false;
+  clearInterval(intervalId);
+  cells.forEach(cell => {
+    cell.dataset.state = '0';
+  });
+});
 
+document.getElementById('set-size-btn').addEventListener('click', () => {
+  const newSize = parseInt(document.getElementById('size-input').value, 10);
+  if (Number.isInteger(newSize) && newSize >= 5 && newSize <= 100) {
+    buildGrid(newSize);
+  } else {
+    alert('Please choose a size between 5 and 100');
+  }
+});
+
+// Init
+buildGrid(gridSize);
